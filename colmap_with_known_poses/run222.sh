@@ -1,0 +1,1 @@
+sh sparse_recon_222.sh /home/luke/Documents/pamir_reconstructions/apr23/baby2 Pamir1kf
