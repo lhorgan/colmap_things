@@ -1,30 +1,26 @@
-I still need to consoldiate everything so it exists as one pipeline.  For now, different tasks require different scripts and different setups.
+This document explains how to run the various COLMAP pipelines that we used in our recent paper ["Mapping Pamir: Multi-Session Visual-Inertial SLAM and 3D Reconstruction of an Underwater Shipwreck"](https://arxiv.org/abs/2607.10925).
 
 # Incremental Model Refiner (One Camera Version)
-The incremental model refiner is Torsten's new addition which actually allows us to initialize with honest to goodness pose priors.  To use it, you need to check out Torsten's fork of Colmap.
+The incremental model refiner is a useful supplemental tool which makes it possible initialize bundle adjustment with known poses.  To use it, you need to check out Torsten Sattler's personal fork of COLMAP.
 
-https://github.com/tsattler/colmap.git
+https://github.com/tsattler/COLMAP.git
 
-Then, you need to switch to the branch "patch-5" and follow the normal Colmap installation instructions (https://colmap.github.io/install.html).
+Then, you need to switch to the branch "patch-5" and follow the normal COLMAP installation instructions (https://COLMAP.github.io/install.html).
 
-Alright, let's get started.
-
-Create your data path directory.  Inside of it, create a sub-directory for the scene.  It should contain an "Images" folder with all of your images.  It should also contain a file called "svin.txt" with the relevant camera poses.
+Once COLMAP is up and running, create your data path directory.  Inside of it, create a sub-directory for the scene.  It should contain an "Images" folder with all of your images.  It should also contain a file called "svin.txt" with the relevant camera poses.
 
 - <data_path>/
   - <scene_name>/
     - svin.txt
     - Images/
 
-The incremental model refiner expects *camera centers*, not offsets.  See SVIN Business for more information.  Do not use the original SVIN file.  Use the version with camera centers!
+The incremental model refiner expects *camera centers*, not offsets.  See [Inverting SVIn2 poses](#inverting-svin2-poses) for more information poses.  Do not use the original SVIn2 file.  Use the version with camera centers!
 
 __All scripts referenced for the rest of this section are in the *colmap_with_known_poses* subdirectory.__
 
 Open run_423.sh.  Change the DATA_PATH variable on the first line to match your <data_path>.  Change the SCENE variable on the second line to match your <scene_name>.
 
-You're doing great.
-
-Now, just run run_423.sh.
+Then, run run_423.sh.
 
 ```bash
 ./run_423.sh
@@ -52,7 +48,7 @@ To join a running screen, type ```screen -r <screen_name>```.
 
 Once that's done, you'll have a sparse model.
 
-Now, let's do dense.  It's very easy.  Open run_dense.sh and change the DATA_PATH and SCENE variables exactly the same way as before.  Then:
+Onto dense reconstruction.  Open run_dense.sh and change the DATA_PATH and SCENE variables exactly the same way as before.  Then:
 
 ```
 ./run_dense.sh > /path/to/log/file/log.txt 2>&1
@@ -79,11 +75,11 @@ If all of your images are from one camera, then the Images directory should simp
       - Right/
 
 ### Pose Prior Mapper
-The pose prior mapper is probably misnamed.  We think it probably does bundle adjustment like the normal mapper, without taking the pose priors into account, and then computes a single transformation to line up with the "priors" afterwards.  Oh well.
+The pose prior mapper is probably misnamed.  It does bundle adjustment like the normal mapper, without taking the pose priors into account, and then computes a single transformation to line up with the "priors" afterwards.
 
-Unlike the Incremental Model Refiner, the pose prior mapper does *not* expect camera centers.  The pipeline accepts raw SVIN poses and puts them into COLMAP's database in the appropriate format.  
+Unlike the Incremental Model Refiner, the pose prior mapper does *not* expect camera centers.  The pipeline accepts raw SVIn2 poses and puts them into COLMAP's database in the appropriate format.  
 
-Note that the Pose Prior Mapper  only supports the three camera setup.  It would be easy enough to make it support one camera, but such is the nature of the brittle scripts I have put together thus far!
+(Note that the Pose Prior Mapper  only supports the three camera setup.)
 
 In a folder called <data_path>/SVIN, create the files Left.txt, Center.txt, and Right.txt.
 
@@ -93,7 +89,7 @@ In a folder called <data_path>/SVIN, create the files Left.txt, Center.txt, and 
     - Center.txt
     - Right.txt
 
-The script will automatically copy only the relevant poses from <data_path>/SVIN to <data_path>/<scene_name>/SVIN using the filter_svin.py script (see Filtering out unused poses.)  This makes it easy to do runs on small sets of images without having to worry about filtering the SVIN files manually.
+The script will automatically copy only the relevant poses from <data_path>/SVIN to <data_path>/<scene_name>/SVIN using the filter_svin.py script (see [Filtering out unused poses](#filtering-out-unused-poses)).  This makes it easy to do runs on small sets of images without having to worry about filtering the SVIn2 files manually.
 
 In your <data_path>/<scene_name> directory, you need to create an Images directory with Left, Center, and Right subdirectories.
 
@@ -112,7 +108,7 @@ Open run_with_poses.sh and change the first two lines to match your data path an
 
 ### Incremental Model Refiner (Three Camera Version)
 
-Follow the steps for the Pose Prior Mapper, but use the camera center version of the SVIN poses (see SVIN Business for more details).  Instead of run_with_poses.sh, run:
+Follow the steps for the Pose Prior Mapper, but use the camera center version of the SVIn2 poses (See [Inverting SVIn2 poses](#inverting-svin2-poses) for more details).  Instead of run_with_poses.sh, run:
 
 ```
 ./run_inc_ref.sh
@@ -142,12 +138,12 @@ Then, simply execute:
 ./run.sh
 ```
 
-# SVIN BUSINESS
+# Inverting SViN2 Poses
 ### Camera Centers
-To obtain camera centers from a standard SVIN txt file, just use the handy invert_svin.py script.  Open invert_svin.py and change the arguments to the invert function to be the paths to
+To obtain camera centers from a standard SVIn2 txt file, just use the handy invert_svin.py script.  Open invert_svin.py and change the arguments to the invert function to be the paths to
 
-1) your original SVIN file
-2) the destination of the converted SVIN file
+1) your original SVIn2 file
+2) the destination of the converted SVIn2 file
 
 Then run
 ```
@@ -155,7 +151,7 @@ python invert_svin.py
 ```
 
 ### Filtering out unused poses
-If you want to make sure your SVIN file only has poses for images that actually exist in your Images directory, use the filter_svin.py script.  Open filter_svin.py and change the arguments to the filter_svin function on the last line to suit your configuration.  The arguments are:
+If you want to make sure your SVIn2 file only has poses for images that actually exist in your Images directory, use the filter_svin.py script.  Open filter_svin.py and change the arguments to the filter_svin function on the last line to suit your configuration.  The arguments are:
 
 1) The path to your original SVIN file
 2) The path where you'd like a revised SVIN file to be written
