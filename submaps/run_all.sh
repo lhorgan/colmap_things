@@ -9,7 +9,7 @@ python make_cave_spheres.py \
     --images_path="$BASE_PATH/Combined/Images" \
     --dst_path="$BASE_PATH/spheres" \
     --unexpanded_clusters_path="$BASE_PATH/unexpanded_clusters.pkl"
-
+  
 mkdir $BASE_PATH/fake_svins
 
 python make_fake_svins.py \
@@ -48,4 +48,4 @@ python tree3.py \
 mkdir -p $BASE_PATH/refined_spheres_bw
 
 python sweeplign3.py \
-    --base_path=$BASE_PATH
+    --base_path=$BASE_PATHs

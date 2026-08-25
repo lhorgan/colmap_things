@@ -33,7 +33,7 @@ It is also necessary to install COLMAP.
 
 # Running the pipeline automatically
 1. Install all dependencies.
-2. Download the keyframes and their poses.  The path to this directory is referred to as <BASE_PATH> (ie /home/yourname/caves), and it should contain two subdirectories: Combined and svin_raw.
+2. Download the keyframes and their poses (catacombs_keyframes.tar.gz) from https://stevens0-my.sharepoint.com/:f:/g/personal/lhorgan_stevens_edu/IgAGCY0Qh-bITIroVzLYF493Afov-0Cv1XmiNBv7LvG6AUg?e=cngb6D.  The path to this directory is referred to as <BASE_PATH> (ie /home/yourname/catacombs_keyframes), and it should contain two subdirectories: Combined and svin_raw.
 3. Execute the following command:
 
 ```
