@@ -3,6 +3,8 @@ import pickle
 import open3d as o3d
 import numpy as np
 
+import argparse
+
 from util import write_point_cloud
 
 class FancyList:
@@ -148,7 +150,6 @@ def read_3D_points(base_path, point3D_to_point2Ds, point2D_to_point3Ds):
     for key in point3D_ids_by_model:
         scene, model = parse_model_key(key)
 
-        print("Hi there")
         for i, point3D_id in enumerate(point3D_ids_by_model[key]):
             point3D_key = get_3D_point_key(scene, model, point3D_id)
             evidence_points = point3D_to_point2Ds[point3D_key]
@@ -156,7 +157,6 @@ def read_3D_points(base_path, point3D_to_point2Ds, point2D_to_point3Ds):
             
             for point2D_key in evidence_points:
                 other_point_3D_keys = point2D_to_point3Ds[point2D_key]
-                #print("THE OTHER 3D POINTS", other_point_3D_keys)
                 for other_point_3D_key in other_point_3D_keys:
                     other_scene, other_model, other_point3D_id = parse_3D_point_key(other_point_3D_key)
                     other_model_key = get_model_key(other_scene, other_model)
@@ -252,9 +252,17 @@ def make_plys_color(point3Ds_by_model, colors_by_model, overlap_graph, coob_path
         write_point_cloud(pcd, f"{coob_path}/{scene}/sparse/{model}/{model_key}.ply")
 
 if __name__ == "__main__":
-    root_path = "/mnt/disk_1_ssd/luke/blub"
-    coob_path = f"{root_path}/spheres"
-    pickle_path = f"{root_path}/pickle"
+    BASE_PATH = os.getenv("BASE_PATH", "/mnt/disk_1_ssd/luke/blub")
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--spheres_path", type=str, default=f"{BASE_PATH}/spheres")
+    parser.add_argument("--pickle_path", type=str, default=f"{BASE_PATH}/pickle")
+
+    args = parser.parse_args()
+
+    coob_path = args.spheres_path
+    pickle_path = args.pickle_path
 
     if not os.path.exists(pickle_path):
         print("Making the pickles.")
